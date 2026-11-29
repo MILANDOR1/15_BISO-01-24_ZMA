@@ -1,27 +1,40 @@
 using LogHub.Core;
-using LogHub.Parsers;
-using LogHub.Sinks;
+using LogHub.Factories;
+using LogHub.Facades;
+using LogHub.Observers;
+using Microsoft.Extensions.DependencyInjection;
 
-var rawLogs = new List<string>
-{
-    "2026-11-27T10:00:00.123Z stdout F Запуск приложения",
-    "2026-11-27T10:00:01.456Z stderr E Ошибка подключения к БД",
-    "2026-11-27T10:00:02.789Z stdout F Обработка запроса...",
-    "Плохая строка, которая не парсится"
-};
+var services = new ServiceCollection();
 
-ILogParser parser = new DockerLogParser();
-ILogSink fileSink = new FileSink("output.txt");
-ILogSink memorySink = new InMemorySink();
+// Регистрируем фабрики
+services.AddTransient<ILogParserFactory, DockerParserFactory>();
+services.AddTransient<ISinkFactory, StandardSinkFactory>();
 
-foreach (var rawLine in rawLogs)
-{
-    var entry = parser.Parse(rawLine);
-    if (entry != null)
-    {
-        fileSink.Write(entry);
-        memorySink.Write(entry);
-    }
-}
+// Регистрируем наблюдателя
+services.AddSingleton<ILogObserver, ConsoleErrorObserver>();
+services.AddTransient<List<ILogObserver>>(provider => provider.GetServices<ILogObserver>().ToList());
 
-Console.WriteLine($"Успешно обработано логов: {((InMemorySink)memorySink).Entries.Count}");
+// Регистрируем фасад
+services.AddTransient<LogHubFacade>();
+
+var serviceProvider = services.BuildServiceProvider();
+var facade = serviceProvider.GetRequiredService<LogHubFacade>();
+
+// Создаем тестовую папку
+string testDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "test_logs_8");
+Directory.CreateDirectory(testDir);
+File.WriteAllText(Path.Combine(testDir, "app.log"), "2026-11-27T10:00:00.123Z stdout F Info\n2026-11-27T10:00:01.456Z stderr E Error");
+
+// Запускаем через Фасад
+facade.Run(testDir, "output_8.txt", "docker");
+
+Directory.Delete(testDir, true);
+
+// Демонстрация Строителя (Builder)
+var customLog = new LogHub.Builders.LogEntryBuilder()
+    .WithTimestamp(DateTime.Now)
+    .WithStream("stdout")
+    .WithLevel("F")
+    .WithMessage("Создано через Builder")
+    .Build();
+Console.WriteLine($"--- Builder Demo: {customLog.Message} ---");
