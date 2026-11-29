@@ -1,0 +1,13 @@
+@startuml
+title Диаграмма классов "До" (God Class)
+class LogProcessingModule {
+  + ReadConfig()
+  + ConnectToDatabase()
+  + ParseLogLine(string line)
+  + FilterLog(string level)
+  + FormatLog(string format)
+  + WriteToConsole()
+  + WriteToFile()
+  + WriteToDatabase()
+}
+@enduml
