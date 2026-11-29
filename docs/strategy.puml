@@ -1,0 +1,13 @@
+@startuml
+interface Strategy {
+  + execute()
+}
+class ConcreteStrategyA implements Strategy
+class ConcreteStrategyB implements Strategy
+class Context {
+  - strategy: Strategy
+  + setStrategy(s: Strategy)
+  + doWork()
+}
+Context --> Strategy
+@enduml

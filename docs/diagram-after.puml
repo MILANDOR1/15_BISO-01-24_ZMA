@@ -1,0 +1,32 @@
+@startuml
+title Диаграмма классов "После" (SOLID)
+interface ILogParser {
+  + Parse(rawLine: string): LogEntry
+}
+class DockerLogParser {
+  + Parse(rawLine: string): LogEntry
+}
+class LogEntry {
+  + Timestamp: DateTime
+  + Stream: string
+  + Level: string
+  + Message: string
+}
+
+interface ILogSink {
+  + Write(entry: LogEntry)
+}
+class InMemorySink {
+  + Entries: List<LogEntry>
+  + Write(entry: LogEntry)
+}
+class FileSink {
+  - _filePath: string
+  + Write(entry: LogEntry)
+}
+
+ILogParser <|.. DockerLogParser
+ILogSink <|.. InMemorySink
+ILogSink <|.. FileSink
+DockerLogParser ..> LogEntry
+@enduml
