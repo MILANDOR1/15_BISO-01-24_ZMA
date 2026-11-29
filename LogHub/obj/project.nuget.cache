@@ -1,8 +1,10 @@
 {
   "version": 2,
-  "dgSpecHash": "2gM6a7EUFrA=",
+  "dgSpecHash": "+H1sZA37AMI=",
   "success": true,
   "projectFilePath": "C:\\DZ\\5sem\\tmp\\4-8\\LogHub_Project\\LogHub\\LogHub.csproj",
-  "expectedPackageFiles": [],
+  "expectedPackageFiles": [
+    "C:\\Users\\matve\\.nuget\\packages\\microsoft.extensions.dependencyinjection\\11.0.0\\microsoft.extensions.dependencyinjection.11.0.0.nupkg.sha512"
+  ],
   "logs": []
 }
