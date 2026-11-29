@@ -1,27 +1,49 @@
-using LogHub.Core;
+using LogHub.Core; // <--- ДЛЯ AppConfig
+using LogHub.Importers;
 using LogHub.Parsers;
 using LogHub.Sinks;
+using LogHub.Sources;
+using Microsoft.Extensions.DependencyInjection; // <--- ДЛЯ BuildServiceProvider
+using System;
+using System.IO;
+using System.Linq;
 
-var rawLogs = new List<string>
-{
-    "2026-11-27T10:00:00.123Z stdout F Запуск приложения",
-    "2026-11-27T10:00:01.456Z stderr E Ошибка подключения к БД",
-    "2026-11-27T10:00:02.789Z stdout F Обработка запроса...",
-    "Плохая строка, которая не парсится"
-};
+// 1. Создаем тестовую директорию и файлы для проверки Итератора
+string testDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "test_logs");
+Directory.CreateDirectory(testDir);
+File.WriteAllText(Path.Combine(testDir, "app.log"), 
+    "2026-11-27T10:00:00.123Z stdout F Запуск приложения\n" +
+    "2026-11-27T10:00:01.456Z stderr E Ошибка БД");
+File.WriteAllText(Path.Combine(testDir, "worker.log"), 
+    "2026-11-27T10:01:00.000Z stdout F Воркер работает");
 
-ILogParser parser = new DockerLogParser();
-ILogSink fileSink = new FileSink("output.txt");
-ILogSink memorySink = new InMemorySink();
+// 2. Инициализация Синглтона конфигурации
+var config = AppConfig.GetInstance("output.txt", "INFO");
 
-foreach (var rawLine in rawLogs)
-{
-    var entry = parser.Parse(rawLine);
-    if (entry != null)
-    {
-        fileSink.Write(entry);
-        memorySink.Write(entry);
-    }
-}
+// 3. Настройка DI-контейнера
+var services = new ServiceCollection();
 
-Console.WriteLine($"Успешно обработано логов: {((InMemorySink)memorySink).Entries.Count}");
+services.AddTransient<ILogParser, DockerLogParser>();
+services.AddSingleton<ILogSink, FileSink>(provider => new FileSink(config.OutputFilePath));
+services.AddSingleton<ILogSink, InMemorySink>();
+
+// Регистрируем Импортер
+services.AddTransient<DockerLogImporter>();
+
+var serviceProvider = services.BuildServiceProvider();
+
+// 4. Получаем импортер и источник
+var importer = serviceProvider.GetRequiredService<DockerLogImporter>();
+var source = new DirectoryLogSource(testDir); // Читаем всю папку
+
+// 5. Запуск
+Console.WriteLine("--- Запуск LogHub (LR6: Import & Iterator) ---");
+int processed = importer.Import(source);
+Console.WriteLine($"Обработано логов: {processed}");
+
+// Проверка
+var memorySink = serviceProvider.GetServices<ILogSink>().OfType<InMemorySink>().First();
+Console.WriteLine($"Логов в памяти: {memorySink.Entries.Count}");
+
+// Уборка (удаляем тестовую папку)
+Directory.Delete(testDir, true);
