@@ -1,0 +1,40 @@
+@startuml
+class GraphNode {
+  - string ServiceName
+  - List<GraphNode> Dependencies
+  + AddDependency(node)
+}
+
+class DependencyGraph {
+  - List<GraphNode> Nodes
+  + AddNode(name): GraphNode
+  + DepthFirst(start): IEnumerable<GraphNode>
+  + BreadthFirst(start): IEnumerable<GraphNode>
+}
+
+class GraphIteratorManual {
+  - Stack<GraphNode> _stack
+  + MoveNext(): bool
+  + Current: GraphNode
+  + Reset()
+  + Dispose()
+}
+
+interface ILogSource {
+  + ReadLines(): IEnumerable<string>
+}
+
+abstract class BaseLogImporter {
+  + Import(source): int
+  # GetRawLines(source)*: IEnumerable<string>
+  # Validate(line): bool
+}
+
+class DockerLogImporter {
+  # Validate(line): bool
+}
+
+DependencyGraph "1" *-- "*" GraphNode
+DependencyGraph ..> GraphIteratorManual : uses
+BaseLogImporter <|-- DockerLogImporter
+@enduml
