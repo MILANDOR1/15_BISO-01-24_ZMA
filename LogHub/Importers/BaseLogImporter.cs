@@ -14,31 +14,23 @@ public abstract class BaseLogImporter
         Sinks = sinks;
     }
 
-    // Шаблонный метод: задает скелет алгоритма
     public int Import(ILogSource source)
     {
-        int processedCount = 0;
-        
-        // 1. Получаем сырые строки (реализация зависит от наследника)
-        var rawLines = GetRawLines(source);
-
-        // 2. Обрабатываем каждую строку
-        foreach (var line in rawLines)
+        int count = 0;
+        foreach (var line in GetRawLines(source))
         {
+            if (!Validate(line)) continue;
             var entry = Parser.Parse(line);
             if (entry != null)
             {
-                foreach (var sink in Sinks)
-                {
-                    sink.Write(entry);
-                }
-                processedCount++;
+                foreach (var sink in Sinks) sink.Write(entry);
+                count++;
             }
         }
-
-        return processedCount;
+        return count;
     }
 
-    // Абстрактный шаг, который должны реализовать наследники
     protected abstract IEnumerable<string> GetRawLines(ILogSource source);
+
+    protected virtual bool Validate(string rawLine) => !string.IsNullOrWhiteSpace(rawLine);
 }
