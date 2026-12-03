@@ -1,9 +1,15 @@
+using LogHub.Visitors;
+
 namespace LogHub.Core;
 
-public class LogEntry
+public abstract class LogEntry
 {
-    public DateTime Timestamp { get; set; }
-    public string Stream { get; set; } = string.Empty; // stdout или stderr
-    public string Level { get; set; } = string.Empty;  // F (Info) или E (Error)
+    public DateTime Timestamp { get; set; } = DateTime.Now;
+    public string Stream { get; set; } = "stdout";
+    public string Level { get; set; } = "I";
     public string Message { get; set; } = string.Empty;
+
+    // Двойная диспетчеризация: конкретная запись сама решает,
+    // какой Visit вызвать. В базовом классе — только абстрактная декларация.
+    public abstract void Accept(ILogEntryVisitor visitor);
 }

@@ -1,0 +1,157 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+package "Core" {
+    abstract class LogEntry {
+        + Timestamp: DateTime
+        + Stream: string
+        + Level: string
+        + Message: string
+        + {abstract} Accept(visitor: ILogEntryVisitor)
+    }
+    
+    class LogPipeline {
+        - _head: LogFilter
+        + Notifier: PipelineNotifier
+        + Mode: NotifyMode
+        + Survivors: IReadOnlyList<LogEntry>
+        + Process(entries: IEnumerable<LogEntry>)
+        + ApplyVisitor(visitor: ILogEntryVisitor)
+    }
+}
+
+package "Visitors" {
+    interface ILogEntryVisitor {
+        + Visit(entry: SimpleLogEntry)
+        + Visit(entry: ExceptionLogEntry)
+        + Visit(entry: MetricLogEntry)
+    }
+    
+    class SimpleLogEntry {
+        + Accept(visitor: ILogEntryVisitor)
+    }
+    
+    class ExceptionLogEntry {
+        + StackTrace: string
+        + Accept(visitor: ILogEntryVisitor)
+    }
+    
+    class MetricLogEntry {
+        + Value: double
+        + Accept(visitor: ILogEntryVisitor)
+    }
+    
+    class StatisticsVisitor {
+        + SimpleCount: int
+        + ExceptionCount: int
+        + MetricCount: int
+    }
+    
+    class TextFormatterVisitor
+}
+
+package "Filters" {
+    abstract class LogFilter {
+        - _next: LogFilter
+        + SetNext(next: LogFilter): LogFilter
+        + Handle(entry: LogEntry): LogEntry?
+    }
+    
+    class LevelFilter
+    class AgeFilter
+    class DuplicateFilter
+    
+    class FilterRegistry {
+        + Create(name: string, cfg: JsonElement?): LogFilter
+    }
+}
+
+package "Observers" {
+    class PipelineNotifier {
+        - _push: List<ILogObserver>
+        - _pull: List<IPullObserver>
+        - _buffer: Queue<LogEntry>
+        + Subscribe(o: ILogObserver): IDisposable
+        + SubscribePull(o: IPullObserver): IDisposable
+        + Notify(entry: LogEntry, mode: NotifyMode)
+        + Pull(): LogEntry?
+    }
+    
+    interface ILogObserver {
+        + OnEntryProcessed(entry: LogEntry)
+    }
+    
+    interface IPullObserver {
+        + OnEntryAvailable()
+    }
+    
+    class CountObserver {
+        + Processed: int
+    }
+    
+    class CriticalAlertObserver {
+        + Alerts: List<string>
+    }
+    
+    class ConsoleObserver
+    
+    class PullCountObserver {
+        + Processed: int
+    }
+}
+
+package "Mediator" {
+    class PipelineMediator {
+        - _importers: List<IImporterControl>
+        + OverloadThreshold: int
+        + IsOverloaded: bool
+        + RegisterImporter(importer: IImporterControl)
+        + ReportQueueLength(length: int)
+    }
+    
+    interface IImporterControl {
+        + Pause()
+        + Resume()
+        + IsPaused: bool
+    }
+}
+
+package "Importers" {
+    abstract class BaseLogImporter {
+        + Mediator: PipelineMediator
+        - _paused: bool
+        + AttachMediator(mediator: PipelineMediator)
+        + Import(source: ILogSource): int
+    }
+}
+
+LogEntry <|-- SimpleLogEntry
+LogEntry <|-- ExceptionLogEntry
+LogEntry <|-- MetricLogEntry
+
+LogFilter <|-- LevelFilter
+LogFilter <|-- AgeFilter
+LogFilter <|-- DuplicateFilter
+
+ILogObserver <|.. CountObserver
+ILogObserver <|.. CriticalAlertObserver
+ILogObserver <|.. ConsoleObserver
+IPullObserver <|.. PullCountObserver
+
+IImporterControl <|.. BaseLogImporter
+
+LogPipeline --> LogFilter : содержит
+LogPipeline --> PipelineNotifier : использует
+LogPipeline --> ILogEntryVisitor : применяет
+
+PipelineNotifier --> ILogObserver : уведомляет
+PipelineNotifier --> IPullObserver : уведомляет
+
+PipelineMediator --> IImporterControl : управляет
+BaseLogImporter --> PipelineMediator : регистрируется
+
+StatisticsVisitor ..|> ILogEntryVisitor
+TextFormatterVisitor ..|> ILogEntryVisitor
+
+@enduml
