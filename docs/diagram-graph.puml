@@ -1,0 +1,48 @@
+@startuml
+title Диаграмма классов: Граф, Итератор, Импортеры
+
+class GraphNode {
+  - string ServiceName
+  - List<GraphNode> Dependencies
+  + GraphNode(serviceName: string)
+  + AddDependency(node: GraphNode)
+}
+class DependencyGraph {
+  - List<GraphNode> Nodes
+  + AddNode(name: string): GraphNode
+  + DepthFirst(start: GraphNode): IEnumerable<GraphNode>
+  + BreadthFirst(start: GraphNode): IEnumerable<GraphNode>
+}
+class GraphIteratorManual {
+  - Stack<GraphNode> _stack
+  - HashSet<GraphNode> _visited
+  - GraphNode _current
+  + MoveNext(): bool
+  + Current: GraphNode
+  + Reset()
+  + Dispose()
+}
+
+interface ILogSource {
+  + ReadLines(): IEnumerable<string>
+}
+
+abstract class BaseLogImporter {
+  + Import(source: ILogSource): int
+  # GetRawLines(source: ILogSource)*: IEnumerable<string>
+  # Validate(rawLine: string): bool
+}
+
+class DockerLogImporter {
+  # Validate(rawLine: string): bool
+}
+
+class JsonLogImporter {
+  # GetRawLines(source: ILogSource): IEnumerable<string>
+}
+
+DependencyGraph "1" *-- "*" GraphNode
+DependencyGraph ..> GraphIteratorManual : uses
+BaseLogImporter <|-- DockerLogImporter
+BaseLogImporter <|-- JsonLogImporter
+@enduml

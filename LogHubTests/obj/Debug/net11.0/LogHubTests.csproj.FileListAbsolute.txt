@@ -103,3 +103,5 @@ C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHubTests\obj\Debug\net11.0\refint\LogHubTes
 C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHubTests\obj\Debug\net11.0\LogHubTests.pdb
 C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHubTests\obj\Debug\net11.0\LogHubTests.genruntimeconfig.cache
 C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHubTests\obj\Debug\net11.0\ref\LogHubTests.dll
+C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHubTests\bin\Debug\net11.0\Microsoft.Extensions.DependencyInjection.dll
+C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHubTests\obj\Debug\net11.0\LogHubTests.sourcelink.json

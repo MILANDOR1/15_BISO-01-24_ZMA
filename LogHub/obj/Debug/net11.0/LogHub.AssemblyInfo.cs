@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LogHub")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cd24ddba694dee7cc7a052828839606d13c212ca")]
 [assembly: System.Reflection.AssemblyProductAttribute("LogHub")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LogHub")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

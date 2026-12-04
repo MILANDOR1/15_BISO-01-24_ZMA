@@ -1,11 +1,12 @@
 {
   "version": 2,
-  "dgSpecHash": "OxyiaDAIuS4=",
+  "dgSpecHash": "2RJIYvxUCUY=",
   "success": true,
   "projectFilePath": "C:\\DZ\\5sem\\tmp\\4-8\\LogHub_Project\\LogHubTests\\LogHubTests.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\matve\\.nuget\\packages\\coverlet.collector\\6.0.4\\coverlet.collector.6.0.4.nupkg.sha512",
     "C:\\Users\\matve\\.nuget\\packages\\microsoft.codecoverage\\17.14.1\\microsoft.codecoverage.17.14.1.nupkg.sha512",
+    "C:\\Users\\matve\\.nuget\\packages\\microsoft.extensions.dependencyinjection\\11.0.0\\microsoft.extensions.dependencyinjection.11.0.0.nupkg.sha512",
     "C:\\Users\\matve\\.nuget\\packages\\microsoft.net.test.sdk\\17.14.1\\microsoft.net.test.sdk.17.14.1.nupkg.sha512",
     "C:\\Users\\matve\\.nuget\\packages\\microsoft.testplatform.objectmodel\\17.14.1\\microsoft.testplatform.objectmodel.17.14.1.nupkg.sha512",
     "C:\\Users\\matve\\.nuget\\packages\\microsoft.testplatform.testhost\\17.14.1\\microsoft.testplatform.testhost.17.14.1.nupkg.sha512",
