@@ -1,5 +1,6 @@
 using System.Globalization;
 using LogHub.Core;
+using LogHub.Visitors;
 
 namespace LogHub.Parsers;
 
@@ -14,11 +15,11 @@ public class DockerLogParser : ILogParser
 
         try
         {
-            return new LogEntry
+            return new SimpleLogEntry
             {
                 Timestamp = DateTime.Parse(parts[0], CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
-                Stream = parts[1], // stdout или stderr
-                Level = parts[2],  // F или E
+                Stream = parts[1],
+                Level = parts[2],
                 Message = parts[3]
             };
         }

@@ -1,27 +1,69 @@
+using System.Text.Json;
 using LogHub.Core;
-using LogHub.Parsers;
-using LogHub.Sinks;
+using LogHub.Observers;
+using LogHub.Visitors;
 
-var rawLogs = new List<string>
+var argsList = args.ToList();
+var mode = argsList.Count > 0 ? argsList[0] : "--chain";
+
+// Читаем конфигурацию конвейера
+var cfgPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+JsonElement? pipelineCfg = null;
+IReadOnlyList<string> filterNames = new[] { "level", "age", "duplicate" };
+
+if (File.Exists(cfgPath))
 {
-    "2026-11-27T10:00:00.123Z stdout F Запуск приложения",
-    "2026-11-27T10:00:01.456Z stderr E Ошибка подключения к БД",
-    "2026-11-27T10:00:02.789Z stdout F Обработка запроса...",
-    "Плохая строка, которая не парсится"
-};
-
-ILogParser parser = new DockerLogParser();
-ILogSink fileSink = new FileSink("output.txt");
-ILogSink memorySink = new InMemorySink();
-
-foreach (var rawLine in rawLogs)
-{
-    var entry = parser.Parse(rawLine);
-    if (entry != null)
+    var doc = JsonDocument.Parse(File.ReadAllText(cfgPath));
+    if (doc.RootElement.TryGetProperty("Pipeline", out var pipeline))
     {
-        fileSink.Write(entry);
-        memorySink.Write(entry);
+        pipelineCfg = pipeline;
+        if (pipeline.TryGetProperty("Filters", out var filters))
+            filterNames = filters.EnumerateArray().Select(e => e.GetString()!).ToList();
     }
 }
 
-Console.WriteLine($"Успешно обработано логов: {((InMemorySink)memorySink).Entries.Count}");
+// Собираем конвейер
+var logPipeline = new LogPipeline(filterNames, pipelineCfg);
+
+// Подписчики-наблюдатели (push)
+var countObserver = new CountObserver();
+var criticalAlert = new CriticalAlertObserver();
+var consoleObserver = new ConsoleObserver();
+
+logPipeline.Subscribe(countObserver);
+logPipeline.Subscribe(criticalAlert);
+logPipeline.Subscribe(consoleObserver);
+
+// Демо-данные
+var entries = new LogEntry[]
+{
+    new SimpleLogEntry    { Level = "E", Message = "connection ok" },
+    new ExceptionLogEntry { Level = "C", Message = "db down", StackTrace = "at Program.Main" },
+    new MetricLogEntry    { Level = "I", Message = "cpu", Value = 0.8 },
+    new SimpleLogEntry    { Level = "T", Message = "debug trace" },
+    new SimpleLogEntry    { Level = "E", Message = "connection ok" }, // дубликат
+};
+
+logPipeline.Process(entries);
+
+Console.WriteLine($"=== Survivors: {logPipeline.Survivors.Count} ===");
+Console.WriteLine($"=== CountObserver: {countObserver.Processed} ===");
+Console.WriteLine($"=== Critical alerts: {criticalAlert.Alerts.Count} ===");
+
+if (argsList.Contains("--visitor"))
+{
+    Console.WriteLine("\n--- Visitor: Statistics ---");
+    var stats = new StatisticsVisitor();
+    logPipeline.ApplyVisitor(stats);
+    Console.WriteLine($"simple={stats.SimpleCount} exc={stats.ExceptionCount} metric={stats.MetricCount}");
+
+    Console.WriteLine("\n--- Visitor: TextFormatter ---");
+    var fmt = new TextFormatterVisitor();
+    logPipeline.ApplyVisitor(fmt);
+}
+
+if (argsList.Contains("--mediator"))
+{
+    Console.WriteLine("\n--- Mediator demo ---");
+    Console.WriteLine("Mediator ready. Attach importer via AttachMediator().");
+}

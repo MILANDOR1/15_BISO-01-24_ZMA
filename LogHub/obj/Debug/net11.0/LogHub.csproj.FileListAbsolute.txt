@@ -14,3 +14,5 @@ C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHub\obj\Debug\net11.0\LogHub.pdb
 C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHub\obj\Debug\net11.0\LogHub.genruntimeconfig.cache
 C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHub\obj\Debug\net11.0\ref\LogHub.dll
 C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHub\obj\Debug\net11.0\LogHub.csproj.Up2Date
+C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHub\obj\Debug\net11.0\LogHub.sourcelink.json
+C:\DZ\5sem\tmp\4-8\LogHub_Project\LogHub\bin\Debug\net11.0\appsettings.json
